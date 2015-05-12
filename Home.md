@@ -19,39 +19,44 @@ Reactive Kittens, это набор библиотек, позволяющий �
 
 ## Объяснение на пальцах
 
-Для начала вам необходимо сколонировать типовой проект и инпортировать в свою любимую IDE, соместимоую со Scala и SBT. Теперь давайте попробуем написать немного кода. Нашей целью станет очень простая программа, складывающая два числа, введенные в два поля ввода и выводящая результат.
+Убедитесь что вы знакомы с языком Scala. Необходимо понимать как работают и уметь пользоваться функциями `map` и `flatMap`. Желательно иметь представление о нотации for-comprehensions, так как примеры будут даны именно в ней. Для начала вам необходимо сколонировать типовой проект и инпортировать в свою любимую IDE, соместимоую со Scala и SBT. Теперь давайте попробуем написать немного кода. Нашей целью станет очень простая программа, складывающая два числа, введенные в два поля ввода и выводящая результат.
 
-### Складываем два числа
+### Описываем DOM в Scala
 
 ```scala
 import felix._
 import moorka._
 
 object Main exentds Application {
-  
   def start() = {
-    val firstNumber = Var("0")
-    val secondNumber = Var("0")
-    'div('class := "form"
-      'div('class := "form-item"
-        'span('class := "form-label", "First Number"),
-        'input('value =:= firstNumber)
-      ),
-      'div('class := "form-item"
-        'span('class := "form-label", "Second Number"),
-        'input('value =:= secondNumber)
-      ),
-      'div('class := "form-item"
-        'span('class := "form-label", "Sum"),
-        'textContent = for (a <- firstNumber; b <- secondNumber) yield {
-          try { (a.toInt + b.toInt).toString } catch { _ =>
-            "Please, enter valid values"
-          }
-        }
-      )
-    )
   }
 }
+```
+
+### Складываем два числа
+
+```scala
+val firstNumber = Var("0")
+val secondNumber = Var("0")
+
+'div('class := "form"
+  'div('class := "form-item"
+    'span('class := "form-label", "First Number"),
+    'input('value =:= firstNumber)
+  ),
+  'div('class := "form-item"
+    'span('class := "form-label", "Second Number"),
+    'input('value =:= secondNumber)
+  ),
+  'div('class := "form-item"
+    'span('class := "form-label", "Sum"),
+    'textContent = for (a <- firstNumber; b <- secondNumber) yield {
+      try { (a.toInt + b.toInt).toString } catch { _ =>
+        "Please, enter valid values"
+      }
+    }
+  )
+)
 ```
 Что мы видим? Как только оба поля ввода заполнены, ответ сразу же записывается в поле Sum. Давайте размеремся, что здесь происходит. В первую очередь давайте обратим внимание на объявление *реактивных переменных* `Rx`
 
@@ -94,7 +99,7 @@ val (firstNumber, secondNumber) = {
 Теперь давайте возьмем более жизненный пример и напишем форму входа. Работать она будет следующим образом. Пользователь вводит адрес электронной почты и пароль и нажимает кнопку "Sign in". Запрос уходит на гипотетический сервер, ответ от которого выводится сверху формы.
 
 ```scala
-val signIn = Channel.siganl()
+val signIn = Channel.signal()
 val email = Var("")
 val password = Var("")
 
@@ -104,10 +109,10 @@ val password = Var("")
       email <- email
       password <- password
       _ <- signIn
+      url = s"https://example.com/signin?email=$email,passsword=$password"
+      response <- Ajax.get(url).map(_.responseText).toRx
     } yield {
-      val url = s"https://example.com/signin?email=$email,passsword=$password"
-      val future = Ajax.get(url).map(_.responseText)
-      future.toRx
+      response
     }
   ),
   'div('class := "form-item"
@@ -124,4 +129,4 @@ val password = Var("")
 )
 ```
 
-В чем отличие от первого примера? Мы дожидаемся нажатия кнопки и ходим на сервер за ответом. Однако, если внимательно присмотреться, то мы поймем, что отличия не столь значительны. Как и в "калькуляторе" мы имеем две *реактивные переменные* и *реактивный канал*. По появлению значения `Unit` в реактивном канале, мы ходим на сервер, подобно тому, как мы очищали значение полей ввода.
+В чем отличие от первого примера? Мы дожидаемся нажатия кнопки и ходим на сервер за ответом. Однако, если внимательно присмотреться, то мы поймем, что отличия не столь значительны. Как и в "калькуляторе" мы имеем две *реактивные переменные* и *реактивный канал*. При появлении значения `Unit` в реактивном канале, мы ходим на сервер, подобно тому, как мы очищали значение полей ввода.
