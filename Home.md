@@ -28,15 +28,15 @@ Reactive Kittens, это набор библиотек, позволяющий �
 ```scala
 import felix._
 
-object Main exentds Application {
-  def start() = {
+object Main exentds FelixApplication {
+  def start = {
     'div(
       'header(
-        'h1('class := "title", "Hello world"),
+        'h1('class /= "title", "Hello world"),
         'ul(
-          'li('a('href="#", "Item 1")),
-          'li('a('href="#", "Item 2")),
-          'li('a('href="#", "Item 3"))
+          'li('a('href /= "#", "Item 1")),
+          'li('a('href /= "#", "Item 2")),
+          'li('a('href /= "#", "Item 3"))
         )
       ),
       'content("Lorem ipsum dolor"),
@@ -50,7 +50,7 @@ DOM описанный таким образом будет преобразов
 
 ```scala
 val items = Seq("Item 1", "Item 2", "Item 3")
-'ul(items.map(x => 'li('a('href="#", x))))
+'ul(items.map(x => 'li('a('href /= "#", x))))
 ```
 
 Мы намеренно не стали пытаться делать статически-типизированную модель DOM, что бы облегчить использование современных веб-стандартов. Это значит что вы можете использовать собственные HTML-тэги описанные с помощью [Web Components](https://developer.mozilla.org/en-US/docs/Web/Web_Components).
@@ -84,18 +84,18 @@ import moorka._
 val firstNumber = Var("0")
 val secondNumber = Var("0")
 
-'div('class := "form"
-  'div('class := "form-item"
-    'span('class := "form-label", "First Number"),
+'div('class /= "form"
+  'div('class /= "form-item"
+    'span('class /= "form-label", "First Number"),
     'input('value =:= firstNumber)
   ),
-  'div('class := "form-item"
-    'span('class := "form-label", "Second Number"),
+  'div('class /= "form-item"
+    'span('class /= "form-label", "Second Number"),
     'input('value =:= secondNumber)
   ),
-  'div('class := "form-item"
-    'span('class := "form-label", "Sum"),
-    'textContent = for (a <- firstNumber; b <- secondNumber) yield {
+  'div('class /= "form-item"
+    'span('class /= "form-label", "Sum"),
+    'textContent := for (a <- firstNumber; b <- secondNumber) yield {
       try { (a.toInt + b.toInt).toString } catch { _ =>
         "Please, enter valid values"
       }
